@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>海风鲜铺 · 水产海鲜商城</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">海风鲜铺<small>SEAFOOD MARKET</small></div>
+      <div class="top-note">校园商城演示</div>
+      <a class="cart-link" href="#cart">🛒 购物车（<span id="count">0</span>）</a>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">TODAY'S CATCH</p>
+        <h1>今晚吃点鲜的</h1>
+        <p class="hero-text">白虾、扇贝和三文鱼，挑一份喜欢的鲜货带回家。</p>
+        <a class="hero-link" href="#goods">查看今日鲜货</a>
+      </div>
+      <div class="hero-icon" aria-hidden="true">🦐</div>
+    </section>
+
+    <div class="clock-order-grid">
+      <section class="panel">
+        <h2>优惠时钟</h2>
+        <div class="clock" aria-hidden="true">
+          <i class="num n1">1</i><i class="num n2">2</i><i class="num n3">3</i>
+          <i class="num n4">4</i><i class="num n5">5</i><i class="num n6">6</i>
+          <i class="num n7">7</i><i class="num n8">8</i><i class="num n9">9</i>
+          <i class="num n10">10</i><i class="num n11">11</i><i class="num n12">12</i>
+          <div class="hand hour" id="hour"></div>
+          <div class="hand minute" id="minute"></div>
+          <div class="hand second" id="second"></div>
+          <div class="pin"></div>
+        </div>
+        <div class="digital" id="time"></div>
+        <div class="date" id="date"></div>
+        <div class="time-rule">
+          10:00–12:00 减 5 元 · 18:00–20:00 减 4 元<br>
+          <span id="offer"></span>
+        </div>
+      </section>
+
+      <section class="panel" id="cart">
+        <h2>购物车</h2>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="summary">
+          <div><p>商品总额</p><b id="subtotal"></b></div>
+          <div><p>配送费</p><b id="delivery"></b></div>
+          <div><p>金额优惠</p><b id="amountOff"></b></div>
+          <div><p>时间优惠</p><b id="timeOff"></b></div>
+          <div class="pay-total"><p>最终应付</p><b id="payable"></b></div>
+        </div>
+        <button class="checkout-btn" id="checkout" type="button">模拟结算</button>
+        <p class="message" id="message" role="status"></p>
+      </section>
+    </div>
+
+    <section id="goods">
+      <div class="goods-heading">
+        <div><h2>今日鲜货</h2><p>点击「加入购物车」即可增加一份。</p></div>
+      </div>
+      <div class="goods-grid" id="goodsGrid"></div>
+    </section>
+
+    <section class="panel rules">
+      <h2>配送与金额优惠</h2>
+      <div class="rules-grid">
+        <div><b>不足 59 元</b><p>按原价结算，免配送费。</p></div>
+        <div><b>满 59 元，不足 99 元</b><p>加收 6 元配送费。</p></div>
+        <div><b>满 99 元</b><p>立减 10 元，免配送费。</p></div>
+      </div>
+      <p class="note">时段优惠按电脑本地时间判断，开始时刻计入优惠，结束时刻不计入。时段优惠与金额优惠可叠加。</p>
+    </section>
+
+    <footer class="footer">海风鲜铺 · 上机作业演示，无需真实支付</footer>
+  </main>
+
+  <script>
+    const goods = [
+      { name: "鲜活白虾", icon: "🦐", desc: "约 500 克，适合白灼或蒜蓉清蒸。", price: 39 },
+      { name: "肥美扇贝", icon: "🐚", desc: "约 6 只，搭配粉丝和蒜蓉清蒸。", price: 32 },
+      { name: "鲜切三文鱼", icon: "🐟", desc: "约 250 克，适合煎烤。", price: 59 }
+    ];
+    const quantities = [0, 0, 0];
+    const el = id => document.getElementById(id);
+    const money = value => "¥" + value.toFixed(2);
+    const pad = value => String(value).padStart(2, "0");
+
+    function renderGoods() {
+      let cards = "";
+      for (let i = 0; i < goods.length; i++) {
+        const item = goods[i];
+        cards += `
+          <article class="goods-card">
+            <div class="goods-picture" aria-hidden="true">${item.icon}</div>
+            <h3>${item.name}</h3>
+            <p class="goods-desc">${item.desc}</p>
+            <p class="goods-price">${money(item.price)} / 份</p>
+            <input type="button" data-add="${i}" value="加入购物车" aria-label="加入一份${item.name}">
+          </article>`;
+      }
+      el("goodsGrid").innerHTML = cards;
+    }
+
+    function renderCart() {
+      let rows = "";
+      let count = 0;
+      for (let i = 0; i < goods.length; i++) {
+        const quantity = quantities[i];
+        if (quantity === 0) continue;
+        count += quantity;
+        rows += `
+          <div class="cart-row">
+            <p>${goods[i].name} × ${quantity}</p>
+            <b>${money(goods[i].price * quantity)}</b>
+            <input type="button" data-remove="${i}" value="移除" aria-label="移除一份${goods[i].name}">
+          </div>`;
+      }
+      el("count").textContent = count;
+      el("cartItems").innerHTML = rows || "购物车还是空的。";
+    }
+
+    function timeDiscount(now) {
+      const minutes = now.getHours() * 60 + now.getMinutes();
+      if (minutes >= 600 && minutes < 720) {
+        return 5; // 10:00–12:00
+      } else if (minutes >= 1080 && minutes < 1200) {
+        return 4; // 18:00–20:00
+      }
+      return 0;
+    }
+
+    function bill(subtotal, activeDiscount) {
+      let delivery = 0;
+      let amountOff = 0;
+      if (subtotal >= 99) {
+        amountOff = 10;
+      } else if (subtotal >= 59 && subtotal < 99) {
+        delivery = 6;
+      }
+      const timeOff = subtotal > 0 ? activeDiscount : 0;
+      return { delivery, amountOff, timeOff, payable: subtotal + delivery - amountOff - timeOff };
+    }
+
+    function refresh(now = new Date()) {
+      const h = now.getHours();
+      const m = now.getMinutes();
+      const s = now.getSeconds();
+      el("date").textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+      el("time").textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+      el("hour").style.transform = `translateX(-50%) rotate(${(h % 12) * 30 + m / 2}deg)`;
+      el("minute").style.transform = `translateX(-50%) rotate(${m * 6 + s / 10}deg)`;
+      el("second").style.transform = `translateX(-50%) rotate(${s * 6}deg)`;
+
+      const activeDiscount = timeDiscount(now);
+      el("offer").textContent = activeDiscount ? `当前下单减 ${activeDiscount} 元` : "当前不在优惠时段";
+      let subtotal = 0;
+      for (let i = 0; i < goods.length; i++) subtotal += goods[i].price * quantities[i];
+      const totals = bill(subtotal, activeDiscount);
+      el("subtotal").textContent = money(subtotal);
+      el("delivery").textContent = money(totals.delivery);
+      el("amountOff").textContent = (totals.amountOff ? "−" : "") + money(totals.amountOff);
+      el("timeOff").textContent = (totals.timeOff ? "−" : "") + money(totals.timeOff);
+      el("payable").textContent = money(totals.payable);
+      return { subtotal, payable: totals.payable };
+    }
+
+    function cartChanged() {
+      renderCart();
+      refresh();
+      el("message").textContent = "";
+    }
+
+    el("goodsGrid").addEventListener("click", event => {
+      const button = event.target.closest("[data-add]");
+      if (!button) return;
+      quantities[Number(button.dataset.add)]++;
+      cartChanged();
+    });
+    el("cartItems").addEventListener("click", event => {
+      const button = event.target.closest("[data-remove]");
+      if (!button) return;
+      const i = Number(button.dataset.remove);
+      quantities[i]--;
+      cartChanged();
+      const next = el("cartItems").querySelector(`[data-remove="${i}"]`) ||
+        el("goodsGrid").querySelector(`[data-add="${i}"]`);
+      next.focus();
+    });
+    el("checkout").addEventListener("click", () => {
+      const totals = refresh();
+      el("message").textContent = totals.subtotal
+        ? `模拟结算成功，应付 ${money(totals.payable)}。`
+        : "请先把商品加入购物车。";
+    });
+
+    renderGoods();
+    renderCart();
+    refresh();
+    setInterval(refresh, 1000);
+  </script>
+</body>
+</html>
